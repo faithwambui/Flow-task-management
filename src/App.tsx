@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Topbar } from './components/Topbar'
 import { Board } from './components/Board'
