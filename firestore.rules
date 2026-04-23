@@ -1,0 +1,27 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Tasks collection — authenticated users can read/write
+    match /tasks/{taskId} {
+      allow read:   if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasAll([
+                         'title', 'description', 'priority',
+                         'columnId', 'deadline', 'progress',
+                         'tags', 'assigneeId', 'order'
+                       ])
+                    && request.resource.data.title is string
+                    && request.resource.data.title.size() > 0
+                    && request.resource.data.title.size() <= 200
+                    && request.resource.data.priority in ['high', 'medium', 'low']
+                    && request.resource.data.columnId in ['todo', 'inprogress', 'review', 'done']
+                    && request.resource.data.progress >= 0
+                    && request.resource.data.progress <= 100;
+
+      allow update: if request.auth != null;
+      allow delete: if request.auth != null;
+    }
+  }
+}
